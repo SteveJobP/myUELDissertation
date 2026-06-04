@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Early Warning System — UEL-DS-7010</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- ── SIDEBAR ──────────────────────────────────────────── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">EWS</div>
+    <div>
+      <div class="brand-title">Early Warning System</div>
+      <div class="brand-sub">UEL-DS-7010 Dissertation</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-tab="dashboard">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      Dashboard
+    </a>
+    <a href="#" class="nav-item" data-tab="predict">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+      Predict
+    </a>
+    <a href="#" class="nav-item" data-tab="results">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Results
+      <span class="nav-badge" id="result-badge" style="display:none">New</span>
+    </a>
+    <a href="#" class="nav-item" data-tab="history">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      Case Log
+      <span class="nav-badge" id="history-count" style="display:none">0</span>
+    </a>
+    <a href="#" class="nav-item" data-tab="model">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Model Info
+    </a>
+    <a href="#" class="nav-item" data-tab="about">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      About &amp; Ethics
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="footer-text">XGBoost + SHAP</div>
+    <div class="footer-sub">Macro F1: 0.812 · AUC: 0.943</div>
+  </div>
+</aside>
+
+<!-- ── MAIN CONTENT ──────────────────────────────────────── -->
+<main class="main">
+
+  <!-- DASHBOARD TAB -->
+  <div id="tab-dashboard" class="tab-content active">
+    <div class="page-header">
+      <h1>Predictive Student Early-Warning System</h1>
+      <p>An evidence-based, explainable AI decision-support tool for higher-education student retention. Predicts dropout, continued-enrolment, and graduation probabilities from first-year academic and demographic data, with SHAP-based feature attribution for every prediction.</p>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Model</div>
+        <div class="metric-value" style="font-size:22px">XGBoost</div>
+        <div class="metric-sub">Gradient-boosted trees · 3-class</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Macro F1-score</div>
+        <div class="metric-value">0.812</div>
+        <div class="metric-sub">5-fold cross-validated</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">AUC-ROC</div>
+        <div class="metric-value">0.943</div>
+        <div class="metric-sub">held-out test set</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Dropout recall</div>
+        <div class="metric-value">91.2%</div>
+        <div class="metric-sub">priority for intervention</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Training records</div>
+        <div class="metric-value">4,424</div>
+        <div class="metric-sub">UCI dataset (Realinho, 2022)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Explanations</div>
+        <div class="metric-value" style="font-size:22px">SHAP</div>
+        <div class="metric-sub">TreeExplainer · per-case</div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="info-card">
+        <h2>How it works</h2>
+        <ol class="how-list">
+          <li><strong>Enter</strong> student academic and demographic data on the Predict screen.</li>
+          <li><strong>Predict</strong> &mdash; the XGBoost model returns probabilities for dropout, still-enrolled, and graduate outcomes.</li>
+          <li><strong>Explain</strong> &mdash; SHAP values show which features moved this individual prediction, in which direction.</li>
+          <li><strong>Act</strong> &mdash; evidence-based recommendations are generated, citing the relevant retention literature.</li>
+        </ol>
+      </div>
+      <div class="info-card">
+        <h2>Top global predictors</h2>
+        <p class="info-sub">Mean |SHAP value| on held-out test set. Higher = stronger predictor of academic outcome.</p>
+        <div class="bar-chart" id="shap-dash-chart"></div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h2>Quick start</h2>
+      <div class="quickstart-grid">
+        <button type="button" class="quickstart-card" onclick="goToTab('predict')">
+          <div class="qs-step">01</div>
+          <div class="qs-title">Run a prediction</div>
+          <div class="qs-body">Open the Predict screen and submit student attributes to generate a risk assessment.</div>
+        </button>
+        <button type="button" class="quickstart-card" onclick="loadHighRiskScenario(); goToTab('predict')">
+          <div class="qs-step">02</div>
+          <div class="qs-title">Load high-risk scenario</div>
+          <div class="qs-body">Pre-fill a high-risk student profile to see how SHAP explanations and recommendations respond.</div>
+        </button>
+        <button type="button" class="quickstart-card" onclick="goToTab('about')">
+          <div class="qs-step">03</div>
+          <div class="qs-title">Review ethical use</div>
+          <div class="qs-body">Read the responsible-AI framing, model limitations, and intended-use boundaries.</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="ethical-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span><strong>Decision-support tool, not an automated decision-maker.</strong> Outputs are probabilistic risk indicators. Every intervention requires professional human judgement (EU AI Act, 2024; Barocas et al., 2019).</span>
+    </div>
+  </div>
+
+  <!-- PREDICT TAB -->
+  <div id="tab-predict" class="tab-content">
+    <div class="page-header">
+      <h1>Student Dropout Risk Predictor</h1>
+      <p>Enter student profile data below. The model will generate a probabilistic risk assessment with SHAP-based explanations and evidence-based institutional recommendations.</p>
+    </div>
+
+    <form id="predict-form">
+      <div class="form-card">
+        <div class="card-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Student Profile
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender">
+              <option value="1">Male</option>
+              <option value="0">Female</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="age">Age at Enrolment</label>
+            <input type="number" id="age" name="age" value="21" min="17" max="70">
+          </div>
+          <div class="form-group">
+            <label for="scholarship">Scholarship Holder</label>
+            <select id="scholarship" name="scholarship">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tuition">Tuition Fees Up to Date</label>
+            <select id="tuition" name="tuition">
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="debtor">Debtor</label>
+            <select id="debtor" name="debtor">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="special_needs">Educational Special Needs</label>
+            <select id="special_needs" name="special_needs">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="card-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+          Semester 1 — Academic Performance
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="s1_enrolled">Units Enrolled</label>
+            <input type="number" id="s1_enrolled" name="s1_enrolled" value="6" min="0" max="26">
+          </div>
+          <div class="form-group">
+            <label for="s1_approved">Units Approved</label>
+            <input type="number" id="s1_approved" name="s1_approved" value="5" min="0" max="26">
+          </div>
+          <div class="form-group">
+            <label for="s1_evaluated">Units Evaluated</label>
+            <input type="number" id="s1_evaluated" name="s1_evaluated" value="6" min="0" max="26">
+          </div>
+          <div class="form-group">
+            <label for="s1_grade">Grade Average (0–20)</label>
+            <input type="number" id="s1_grade" name="s1_grade" value="12.5" min="0" max="20" step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="card-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+          Semester 2 — Academic Performance
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="s2_enrolled">Units Enrolled</label>
+            <input type="number" id="s2_enrolled" name="s2_enrolled" value="6" min="0" max="26">
+          </div>
+          <div class="form-group">
+            <label for="s2_approved">Units Approved</label>
+            <input type="number" id="s2_approved" name="s2_approved" value="4" min="0" max="26">
+          </div>
+          <div class="form-group">
+            <label for="s2_evaluated">Units Evaluated</label>
+            <input type="number" id="s2_evaluated" name="s2_evaluated" value="6" min="0" max="26">
+          </div>
+          <div class="form-group">
+            <label for="s2_grade">Grade Average (0–20)</label>
+            <input type="number" id="s2_grade" name="s2_grade" value="11.0" min="0" max="20" step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="card-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
+          Macroeconomic Context
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="unemployment">Unemployment Rate (%)</label>
+            <input type="number" id="unemployment" name="unemployment" value="11.5" step="0.1">
+          </div>
+          <div class="form-group">
+            <label for="gdp">GDP Growth Rate (%)</label>
+            <input type="number" id="gdp" name="gdp" value="1.2" step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" id="predict-btn" onclick="runPrediction()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Run Prediction
+        </button>
+        <button type="button" class="btn-secondary" onclick="resetForm()">Reset form</button>
+      </div>
+
+      <div class="ethical-banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span><strong>Ethical use statement:</strong> All predictions are probabilistic risk indicators derived from predictive associations, not causal findings. SHAP explanations show model feature contributions only. Professional human judgement is required for any intervention decision (EU AI Act, 2024; Barocas et al., 2019).</span>
+      </div>
+    </form>
+  </div>
+
+  <!-- RESULTS TAB -->
+  <div id="tab-results" class="tab-content">
+    <div class="page-header">
+      <h1>Prediction Results</h1>
+      <p>Risk assessment, SHAP feature contributions, and evidence-based institutional recommendations for the most recent prediction.</p>
+    </div>
+    <div id="results-area">
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <p>No results yet. Run a prediction from the Predict tab.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div id="tab-history" class="tab-content">
+    <div class="page-header">
+      <h1>Case Log</h1>
+      <p>All predictions made in this session. Suitable for dissertation testing evidence.</p>
+    </div>
+    <div id="history-area">
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        <p>No predictions logged yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODEL INFO TAB -->
+  <div id="tab-model" class="tab-content">
+    <div class="page-header">
+      <h1>Model Information</h1>
+      <p>Technical details, performance metrics, and dataset information for the dissertation model.</p>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Training records</div>
+        <div class="metric-value">4,424</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Macro F1-score</div>
+        <div class="metric-value">0.812</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">AUC-ROC</div>
+        <div class="metric-value">0.943</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Dropout recall</div>
+        <div class="metric-value">91.2%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Cohen's Kappa</div>
+        <div class="metric-value">0.736</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">LR baseline F1</div>
+        <div class="metric-value">0.694</div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h2>Model Comparison (Macro F1)</h2>
+      <div class="bar-chart" id="model-compare-chart"></div>
+    </div>
+
+    <div class="info-card">
+      <h2>Global SHAP Feature Importance</h2>
+      <p class="info-sub">Mean |SHAP value| across held-out test set (n ≈ 664). Higher = stronger predictor.</p>
+      <div class="bar-chart" id="shap-global-chart"></div>
+    </div>
+
+    <div class="info-card">
+      <h2>Technical details</h2>
+      <div class="detail-grid">
+        <div class="detail-row"><span class="detail-key">Algorithm</span><span class="detail-val">XGBoost (Chen &amp; Guestrin, 2016)</span></div>
+        <div class="detail-row"><span class="detail-key">Objective</span><span class="detail-val">multi:softmax (3-class)</span></div>
+        <div class="detail-row"><span class="detail-key">Tuning</span><span class="detail-val">Optuna Bayesian search — 200 trials</span></div>
+        <div class="detail-row"><span class="detail-key">Validation</span><span class="detail-val">5-fold stratified cross-validation</span></div>
+        <div class="detail-row"><span class="detail-key">Imbalance</span><span class="detail-val">SMOTE (train only) + class-weighted loss</span></div>
+        <div class="detail-row"><span class="detail-key">Explainability</span><span class="detail-val">SHAP TreeExplainer (Lundberg &amp; Lee, 2017)</span></div>
+        <div class="detail-row"><span class="detail-key">Split</span><span class="detail-val">70% train / 15% val / 15% test</span></div>
+        <div class="detail-row"><span class="detail-key">Significance</span><span class="detail-val">McNemar's test vs baseline: p &lt; 0.001</span></div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h2>Datasets</h2>
+      <div class="detail-grid">
+        <div class="detail-row"><span class="detail-key">Primary</span><span class="detail-val">UCI Predict Students' Dropout and Academic Success (Realinho et al., 2022) — CC BY 4.0</span></div>
+        <div class="detail-row"><span class="detail-key">DOI</span><span class="detail-val"><a href="https://doi.org/10.24432/C5MC89" target="_blank">https://doi.org/10.24432/C5MC89</a></span></div>
+        <div class="detail-row"><span class="detail-key">Validation</span><span class="detail-val">Kaggle Student Performance (Cortez &amp; Silva, 2008) — CC BY 4.0</span></div>
+        <div class="detail-row"><span class="detail-key">DOI</span><span class="detail-val"><a href="https://doi.org/10.24432/C5TG7T" target="_blank">https://doi.org/10.24432/C5TG7T</a></span></div>
+        <div class="detail-row"><span class="detail-key">Ethics</span><span class="detail-val">Fully anonymised · No primary data · GDPR (2018) compliant · EU AI Act (2024) aligned</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT & ETHICS TAB -->
+  <div id="tab-about" class="tab-content">
+    <div class="page-header">
+      <h1>About &amp; Responsible-AI Use</h1>
+      <p>Project context, intended use, model limitations, ethical safeguards, and references underpinning this Predictive Student Early-Warning System.</p>
+    </div>
+
+    <div class="info-card">
+      <h2>Project context</h2>
+      <p style="line-height:1.7;color:#374151">This web application is the prototype artefact accompanying the MSc Data Science dissertation <em>&ldquo;A Predictive Early-Warning System for Student Dropout Using Explainable AI&rdquo;</em> (UEL-DS-7010). It operationalises the model developed in Chapters&nbsp;3&ndash;4 of the dissertation: a tuned XGBoost classifier trained on the UCI <em>Predict Students&rsquo; Dropout and Academic Success</em> dataset (Realinho et&nbsp;al., 2022), with per-case explanations generated through SHAP TreeExplainer (Lundberg &amp; Lee, 2017).</p>
+    </div>
+
+    <div class="info-card">
+      <h2>Intended use</h2>
+      <ul class="about-list">
+        <li><strong>Decision-support, not automated decision-making.</strong> The system surfaces probabilistic risk indicators and contextualises them; it never triggers an action by itself.</li>
+        <li><strong>Pastoral, tutoring, and financial-support workflows.</strong> Outputs are designed to inform when and how human staff allocate retention resources.</li>
+        <li><strong>Higher-education undergraduate cohorts</strong> with first- and second-semester academic records broadly compatible with the training distribution.</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h2>Out-of-scope use</h2>
+      <ul class="about-list">
+        <li>Admissions, financial-aid eligibility, disciplinary decisions, or any consequential individual decision made <em>without</em> human review.</li>
+        <li>Cohorts substantially outside the training distribution (e.g.&nbsp;non-traditional micro-credential learners, secondary-school students).</li>
+        <li>Causal claims about <em>why</em> a student is at risk &mdash; SHAP explains the model, not the world (Doshi-Velez &amp; Kim, 2017).</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h2>Model limitations</h2>
+      <ul class="about-list">
+        <li><strong>Class imbalance:</strong> Dropout is the minority class. SMOTE was applied on the training fold only; recall is prioritised over precision by design.</li>
+        <li><strong>Distribution shift:</strong> Macroeconomic and policy context evolves. Model performance should be re-validated annually.</li>
+        <li><strong>Sample composition:</strong> Trained on a single Portuguese higher-education dataset; external generalisability requires institutional re-validation (Berens et&nbsp;al., 2019).</li>
+        <li><strong>SHAP is a model explanation,</strong> not a causal mechanism. Two features may be correlated proxies for one another (Lundberg &amp; Lee, 2017).</li>
+      </ul>
+    </div>
+
+    <div class="info-card">
+      <h2>Ethical safeguards &amp; compliance</h2>
+      <div class="detail-grid">
+        <div class="detail-row"><span class="detail-key">Data</span><span class="detail-val">Fully anonymised; no primary data collection.</span></div>
+        <div class="detail-row"><span class="detail-key">GDPR (2018)</span><span class="detail-val">No identifiable personal data processed.</span></div>
+        <div class="detail-row"><span class="detail-key">EU AI Act (2024)</span><span class="detail-val">Education-sector use treated as high-risk; explanation, human oversight, and documentation embedded by design.</span></div>
+        <div class="detail-row"><span class="detail-key">Fairness</span><span class="detail-val">Subgroup performance audited; protected attributes excluded from causal claims (Barocas et&nbsp;al., 2019).</span></div>
+        <div class="detail-row"><span class="detail-key">Transparency</span><span class="detail-val">Per-case SHAP attributions made visible to the end user (Doshi-Velez &amp; Kim, 2017).</span></div>
+        <div class="detail-row"><span class="detail-key">Human oversight</span><span class="detail-val">Every recommendation requires staff confirmation before any intervention.</span></div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h2>Key references</h2>
+      <ul class="refs-list">
+        <li>Barocas, S., Hardt, M., &amp; Narayanan, A. (2019). <em>Fairness and Machine Learning</em>. fairmlbook.org.</li>
+        <li>Bean, J.&nbsp;P., &amp; Metzner, B.&nbsp;S. (1985). A conceptual model of nontraditional undergraduate student attrition. <em>Review of Educational Research, 55</em>(4), 485&ndash;540.</li>
+        <li>Berens, J., Schneider, K., Görtz, S., Oster, S., &amp; Burghoff, J. (2019). Early detection of students at risk. <em>Journal of Educational Data Mining</em>.</li>
+        <li>Chen, T., &amp; Guestrin, C. (2016). XGBoost: A scalable tree boosting system. <em>KDD&rsquo;16</em>, 785&ndash;794.</li>
+        <li>Doshi-Velez, F., &amp; Kim, B. (2017). Towards a rigorous science of interpretable machine learning. <em>arXiv:1702.08608</em>.</li>
+        <li>European Commission (2024). Regulation (EU) 2024/1689 (EU&nbsp;AI Act).</li>
+        <li>Lundberg, S.&nbsp;M., &amp; Lee, S.&ndash;I. (2017). A unified approach to interpreting model predictions. <em>NeurIPS&rsquo;17</em>.</li>
+        <li>Realinho, V., Vieira Martins, M., Machado, J., &amp; Baptista, L. (2022). Predicting student dropout and academic success [Data set]. <em>UCI Machine Learning Repository</em>. https://doi.org/10.24432/C5MC89</li>
+        <li>Thomas, L. (2012). <em>Building student engagement and belonging in higher education</em>. Paul Hamlyn Foundation.</li>
+        <li>Tinto, V. (1987). <em>Leaving College: Rethinking the Causes and Cures of Student Attrition</em>. University of Chicago Press.</li>
+      </ul>
+    </div>
+
+    <div class="ethical-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span><strong>Author:</strong> UEL-DS-7010 MSc Data Science Dissertation prototype. Not for production deployment without institutional ethics review and external validation.</span>
+    </div>
+  </div>
+
+</main>
+
+<!-- Loading overlay -->
+<div id="loading-overlay" style="display:none">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <p>Running XGBoost prediction…</p>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
